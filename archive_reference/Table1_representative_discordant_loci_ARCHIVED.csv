@@ -1,0 +1,5 @@
+Example,Sample,Caller,CHROM,POS,SVTYPE,SVLEN,Truvari,SVbenchmark,EvalSVcallers,Nearest_truth_POS,Nearest_truth_SVLEN,Breakpoint_displacement_bp,Absolute_size_difference_bp,Size_ratio,Reciprocal_overlap,TP_support_pattern,Exact_status_pattern
+Concordant control,HG002,Manta,chr1,1598413,DEL,167,TP,TP,TP,1598413,167,0,0,1.0,1.0,ALL_THREE,TP_TP_TP
+Discordant with poorer geometric agreement,HG002,Manta,chr19,4511539,DEL,198,FP,TP,FP,4511365,99,174,99,0.5,0.0,SVBENCHMARK_ONLY,FP_TP_FP
+EvalSVcallers-specific TP despite strong geometric agreement,HG002,Delly,chr11,48734742,DEL,2182,NONE,NONE,TP,48734732,2216,10,34,0.985,0.985,EVAL_ONLY,NONE_NONE_TP
+EvalSVcallers-specific INS TP despite close position/size agreement,HG002,GRIDSS,chr13,77890840,INS,58,FP,FP,TP,77890838,59,2,1,0.983,NA,EVAL_ONLY,FP_FP_TP

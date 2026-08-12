@@ -1,0 +1,10 @@
+config_id	min_ovl	min_ins	design	description
+BASELINE	0.5	200	BASELINE	Study baseline
+MINOVL_03	0.3	200	OFAT	min_ovl=0.3
+MINOVL_04	0.4	200	OFAT	min_ovl=0.4
+MINOVL_06	0.6	200	OFAT	min_ovl=0.6
+MINOVL_07	0.7	200	OFAT	min_ovl=0.7
+MININS_50	0.5	50	OFAT	min_ins=50
+MININS_100	0.5	100	OFAT	min_ins=100
+MININS_300	0.5	300	OFAT	min_ins=300
+MININS_500	0.5	500	OFAT	min_ins=500

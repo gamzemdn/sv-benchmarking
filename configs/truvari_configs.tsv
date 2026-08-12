@@ -1,0 +1,18 @@
+config_id	refdist	pctsize	pctseq	pctovl	design	description
+BASELINE	500	0.7	0.7	0.0	BASELINE	Study baseline
+REFDIST_100	100	0.7	0.7	0.0	OFAT	refdist=100
+REFDIST_250	250	0.7	0.7	0.0	OFAT	refdist=250
+REFDIST_750	750	0.7	0.7	0.0	OFAT	refdist=750
+REFDIST_1000	1000	0.7	0.7	0.0	OFAT	refdist=1000
+PCTSIZE_05	500	0.5	0.7	0.0	OFAT	pctsize=0.5
+PCTSIZE_06	500	0.6	0.7	0.0	OFAT	pctsize=0.6
+PCTSIZE_08	500	0.8	0.7	0.0	OFAT	pctsize=0.8
+PCTSIZE_09	500	0.9	0.7	0.0	OFAT	pctsize=0.9
+PCTSEQ_05	500	0.7	0.5	0.0	OFAT	pctseq=0.5
+PCTSEQ_06	500	0.7	0.6	0.0	OFAT	pctseq=0.6
+PCTSEQ_08	500	0.7	0.8	0.0	OFAT	pctseq=0.8
+PCTSEQ_09	500	0.7	0.9	0.0	OFAT	pctseq=0.9
+PCTOVL_02	500	0.7	0.7	0.2	OFAT	pctovl=0.2
+PCTOVL_04	500	0.7	0.7	0.4	OFAT	pctovl=0.4
+PCTOVL_06	500	0.7	0.7	0.6	OFAT	pctovl=0.6
+PCTOVL_08	500	0.7	0.7	0.8	OFAT	pctovl=0.8

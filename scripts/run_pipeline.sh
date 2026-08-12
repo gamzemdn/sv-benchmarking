@@ -1,106 +1,301 @@
 #!/usr/bin/env bash
 # =============================================================================
-# run_pipeline.sh — Master Pipeline Runner
+# run_pipeline.sh — Master SV Benchmarking Pipeline Runner
 #
-# Runs the full SV benchmarking pipeline in order.
-# Before starting, fill in all paths in 00_config.sh.
+# Runs the complete workflow from structural variant calling to benchmarking.
+# Before starting, configure all sample-specific paths and tool locations in:
 #
-# IMPORTANT — each framework runs in its OWN conda environment:
-#   conda activate truvari       → Truvari
-#   conda activate evalsvcallers → EvalSVcallers
-#   conda activate svbenchmark   → SVbenchmark (provides svanalyzer)
-# Preprocessing (truth/callers) can be run from any env that has
-# bcftools, tabix, bgzip, and octopusv available (e.g. svbenchmark).
+#   00_config.sh
 #
-# Usage:
-#   bash run_pipeline.sh               # run everything (assumes all tools on PATH)
-#   bash run_pipeline.sh truth         # truth set preprocessing only
-#   bash run_pipeline.sh callers       # caller VCF preprocessing only
-#   bash run_pipeline.sh eval          # run all 3 evaluators
-#   bash run_pipeline.sh truvari       # Truvari only       (conda activate truvari)
-#   bash run_pipeline.sh evalsv        # EvalSVcallers only (conda activate evalsvcallers)
-#   bash run_pipeline.sh svbenchmark   # SVbenchmark only   (conda activate svbenchmark)
+# Pipeline:
+#
+#   BAM + reference
+#        │
+#        ▼
+#   run_callers.sh
+#        │
+#        ▼
+#   Raw caller VCFs
+#        │
+#        ▼
+#   Truth + caller preprocessing
+#        │
+#        ▼
+#   Truvari / EvalSVcallers / SVbenchmark
+#
+# IMPORTANT
+# ----------
+# Each benchmarking framework uses its own conda environment:
+#
+#   conda activate truvari
+#       → Truvari
+#
+#   conda activate evalsvcallers
+#       → EvalSVcallers
+#
+#   conda activate svbenchmark
+#       → SVbenchmark / svanalyzer
+#
+# Structural variant calling requires the caller executables specified in
+# 00_config.sh.
+#
+# Preprocessing requires:
+#   bcftools
+#   tabix
+#   bgzip
+#   OctopuSV
+#
+# Usage
+# -----
+# Full pipeline:
+#   bash run_pipeline.sh
+#
+# Individual stages:
+#   bash run_pipeline.sh calling       # run all SV callers
+#   bash run_pipeline.sh truth         # truth-set preprocessing
+#   bash run_pipeline.sh callers       # caller-VCF preprocessing
+#   bash run_pipeline.sh eval          # run all three evaluators
+#
+# Individual benchmarking frameworks:
+#   bash run_pipeline.sh truvari
+#   bash run_pipeline.sh evalsv
+#   bash run_pipeline.sh svbenchmark
+#
+# NOTE:
+# Running "all" assumes that all required caller and benchmarking executables
+# are available in the current PATH. If the benchmarking frameworks are kept
+# in separate conda environments, run the evaluation stages individually
+# after activating the corresponding environment.
 # =============================================================================
+
 set -euo pipefail
 
+
+# -----------------------------------------------------------------------------
+# General configuration
+# -----------------------------------------------------------------------------
+
 SCRIPTS_DIR="$(cd "$(dirname "$0")" && pwd)"
-CALLERS=(manta delly lumpy gridss wham)
+
+CALLERS=(
+    manta
+    delly
+    lumpy
+    gridss
+    wham
+)
+
+
+# =============================================================================
+# Stage 1 — Structural Variant Calling
+# =============================================================================
+
+run_calling() {
+
+    echo "========================================"
+    echo " [1/4] Structural variant calling"
+    echo "========================================"
+
+    bash "${SCRIPTS_DIR}/run_callers.sh" all
+}
+
+
+# =============================================================================
+# Stage 2 — Truth-Set Preprocessing
+# =============================================================================
 
 run_truth() {
+
     echo "========================================"
-    echo " [1/3] Truth set preprocessing"
+    echo " [2/4] Truth-set preprocessing"
     echo "========================================"
+
     bash "${SCRIPTS_DIR}/01_preprocess_truth.sh"
 }
 
-run_callers() {
+
+# =============================================================================
+# Stage 3 — Caller VCF Preprocessing
+# =============================================================================
+
+run_caller_preprocessing() {
+
     echo "========================================"
-    echo " [2/3] Caller VCF preprocessing"
+    echo " [3/4] Caller VCF preprocessing"
     echo "========================================"
+
     for C in "${CALLERS[@]}"; do
+
+        echo ""
         echo "--- ${C} ---"
+
         bash "${SCRIPTS_DIR}/02_preprocess_callers.sh" "${C}"
+
     done
 }
 
+
+# =============================================================================
+# Stage 4a — Truvari
+# =============================================================================
+
 run_truvari() {
+
     echo "========================================"
-    echo " [3a] Evaluation: Truvari bench"
+    echo " [4a] Evaluation: Truvari"
     echo "========================================"
+
     if ! command -v truvari &> /dev/null; then
-        echo "WARNING: truvari not found in PATH."
-        echo "      conda activate truvari"
-        echo "      bash run_pipeline.sh truvari"
+
+        echo "ERROR: truvari was not found in PATH."
+        echo ""
+        echo "Activate the Truvari environment and run:"
+        echo ""
+        echo "  conda activate truvari"
+        echo "  bash run_pipeline.sh truvari"
+        echo ""
+
         return 1
     fi
+
     bash "${SCRIPTS_DIR}/03_evaluate_truvari.sh" all
 }
 
+
+# =============================================================================
+# Stage 4b — EvalSVcallers
+# =============================================================================
+
 run_evalsv() {
+
     echo "========================================"
-    echo " [3b] Evaluation: EvalSVcallers"
+    echo " [4b] Evaluation: EvalSVcallers"
     echo "========================================"
+
     bash "${SCRIPTS_DIR}/04_evaluate_evalsvcallers.sh" all
 }
 
+
+# =============================================================================
+# Stage 4c — SVbenchmark
+# =============================================================================
+
 run_svbenchmark() {
+
     echo "========================================"
-    echo " [3c] Evaluation: SVbenchmark"
+    echo " [4c] Evaluation: SVbenchmark"
     echo "========================================"
+
     if ! command -v svanalyzer &> /dev/null; then
-        echo "WARNING: svanalyzer not found in PATH."
-        echo "  → Activate the correct environment and re-run:"
-        echo "      conda activate svbenchmark"
-        echo "      bash run_pipeline.sh svbenchmark"
+
+        echo "ERROR: svanalyzer was not found in PATH."
+        echo ""
+        echo "Activate the SVbenchmark environment and run:"
+        echo ""
+        echo "  conda activate svbenchmark"
+        echo "  bash run_pipeline.sh svbenchmark"
+        echo ""
+
         return 1
     fi
+
     bash "${SCRIPTS_DIR}/05_evaluate_svbenchmark.sh" all
 }
 
+
+# =============================================================================
+# Command Dispatcher
+# =============================================================================
+
 case "${1:-all}" in
-    truth)       run_truth ;;
-    callers)     run_callers ;;
-    truvari)     run_truvari ;;
-    evalsv)      run_evalsv ;;
-    svbenchmark) run_svbenchmark ;;
+
+    calling)
+        run_calling
+        ;;
+
+    truth)
+        run_truth
+        ;;
+
+    callers)
+        run_caller_preprocessing
+        ;;
+
+    truvari)
+        run_truvari
+        ;;
+
+    evalsv)
+        run_evalsv
+        ;;
+
+    svbenchmark)
+        run_svbenchmark
+        ;;
+
     eval)
         run_truvari
         run_evalsv
         run_svbenchmark
         ;;
+
     all)
+
+        echo ""
+        echo "========================================"
+        echo " SV Benchmarking Pipeline"
+        echo " Sample-to-evaluation workflow"
+        echo "========================================"
+        echo ""
+
+        run_calling
+
+        echo ""
+
         run_truth
-        run_callers
+
+        echo ""
+
+        run_caller_preprocessing
+
+        echo ""
+
         run_truvari
+
+        echo ""
+
         run_evalsv
+
+        echo ""
+
         run_svbenchmark
+
         echo ""
         echo "========================================"
         echo " Pipeline complete."
         echo "========================================"
+        echo ""
         ;;
+
     *)
-        echo "Usage: $0 [all|truth|callers|eval|truvari|evalsv|svbenchmark]"
+
+        echo "Unknown option: ${1}"
+        echo ""
+        echo "Usage:"
+        echo ""
+        echo "  bash run_pipeline.sh [OPTION]"
+        echo ""
+        echo "Options:"
+        echo "  all          Run the complete workflow"
+        echo "  calling      Run all structural variant callers"
+        echo "  truth        Preprocess the truth set"
+        echo "  callers      Preprocess all caller VCFs"
+        echo "  eval         Run all benchmarking frameworks"
+        echo "  truvari      Run Truvari only"
+        echo "  evalsv       Run EvalSVcallers only"
+        echo "  svbenchmark  Run SVbenchmark only"
+        echo ""
+
         exit 1
         ;;
 esac
