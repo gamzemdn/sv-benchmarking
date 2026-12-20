@@ -13,6 +13,12 @@ genomic-block resampling, paired variant-level bootstrap analysis, baseline
 TP/FP/FN characterization, cross-framework variant-level characterization, and
 generation of revision figures/tables.
 
+---
+
+Corresponding article is:
+
+Maden G, Baysan M, Aydın N (2026) Structural Variant benchmarking frameworks: Parameterization, matching logic, and evaluation assumptions presented through HG002 and NA12878. PLOS Computational Biology 22(9): e1014824. https://doi.org/10.1371/journal.pcbi.1014824
+
 ## Data and reference-build scope
 
 - HG002 is analyzed on GRCh37/hg19 with its GIAB high-confidence benchmark BED.
